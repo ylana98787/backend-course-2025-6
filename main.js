@@ -158,7 +158,7 @@ function sendError(res, statusCode, message) {
   sendJSONResponse(res, statusCode, { error: message });
 }
 
-// ДУЖЕ ПРОСТІ HTML ФОРМИ
+// HTML форми
 const registerFormHTML = `
 <html>
 <head><title>Реєстрація пристрою</title><meta charset="utf-8"></head>
@@ -209,6 +209,107 @@ const searchFormHTML = `
 </html>
 `;
 
+// Swagger документація
+const swaggerHTML = `
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend Course 2025-6 - API Documentation</title>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .endpoint { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .method { display: inline-block; padding: 5px 10px; border-radius: 3px; color: white; font-weight: bold; margin-right: 10px; }
+        .get { background: #61affe; }
+        .post { background: #49cc90; }
+        .put { background: #fca130; }
+        .delete { background: #f93e3e; }
+        .url { font-family: monospace; background: #f0f0f0; padding: 2px 5px; }
+        .param { background: #e0e0e0; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Backend Course 2025-6 API Documentation</h1>
+    <p>Документація REST API для сервісу інвентаризації пристроїв</p>
+    
+    <div class="endpoint">
+        <span class="method post">POST</span>
+        <span class="url">/register</span>
+        <h3>Реєстрація нового пристрою</h3>
+        <p><strong>Content-Type:</strong> multipart/form-data</p>
+        <p><strong>Обов'язкові поля:</strong> <span class="param">inventory_name</span></p>
+        <p><strong>Опціональні поля:</strong> <span class="param">description</span>, <span class="param">photo</span></p>
+        <p><strong>Відповідь:</strong> 201 Created (успіх) або 400 Bad Request (помилка)</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/inventory</span>
+        <h3>Отримання списку всіх пристроїв</h3>
+        <p><strong>Відповідь:</strong> 200 OK (JSON масив)</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/inventory/<span class="param">:id</span></span>
+        <h3>Отримання інформації про конкретний пристрій</h3>
+        <p><strong>Параметри:</strong> <span class="param">id</span> - ідентифікатор пристрою</p>
+        <p><strong>Відповідь:</strong> 200 OK або 404 Not Found</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method put">PUT</span>
+        <span class="url">/inventory/<span class="param">:id</span></span>
+        <h3>Оновлення інформації про пристрій</h3>
+        <p><strong>Content-Type:</strong> application/json</p>
+        <p><strong>Поля:</strong> <span class="param">inventory_name</span>, <span class="param">description</span></p>
+        <p><strong>Відповідь:</strong> 200 OK або 404 Not Found</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method delete">DELETE</span>
+        <span class="url">/inventory/<span class="param">:id</span></span>
+        <h3>Видалення пристрою</h3>
+        <p><strong>Відповідь:</strong> 200 OK або 404 Not Found</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/inventory/<span class="param">:id</span>/photo</span>
+        <h3>Отримання фото пристрою</h3>
+        <p><strong>Content-Type:</strong> image/jpeg</p>
+        <p><strong>Відповідь:</strong> 200 OK або 404 Not Found</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method post">POST</span>
+        <span class="url">/search</span>
+        <h3>Пошук пристрою за ID</h3>
+        <p><strong>Content-Type:</strong> application/x-www-form-urlencoded</p>
+        <p><strong>Обов'язкові поля:</strong> <span class="param">id</span></p>
+        <p><strong>Опціональні поля:</strong> <span class="param">has_photo</span></p>
+        <p><strong>Відповідь:</strong> 200 OK або 404 Not Found</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/RegisterForm.html</span>
+        <h3>Веб форма для реєстрації пристрою</h3>
+        <p><strong>Відповідь:</strong> 200 OK (HTML форма)</p>
+    </div>
+
+    <div class="endpoint">
+        <span class="method get">GET</span>
+        <span class="url">/SearchForm.html</span>
+        <h3>Веб форма для пошуку пристрою</h3>
+        <p><strong>Відповідь:</strong> 200 OK (HTML форма)</p>
+    </div>
+
+    <p><a href="/">← На головну</a></p>
+</body>
+</html>
+`;
+
 // Створюємо сервер
 function createServer() {
   const server = http.createServer(async (req, res) => {
@@ -231,34 +332,42 @@ function createServer() {
 
     // Маршрутизація
     try {
-      // Головна сторінка
+      /**
+       * GET /
+       * Головна сторінка сервера
+       */
       if (pathname === '/' && method === 'GET') {
         sendHTMLResponse(res, 200, `
           <html>
           <head><title>Backend Course 2025-6</title><meta charset="utf-8"></head>
           <body>
-            <h1>Веб сервер Backend Course 2025-6</h1>
+            <h1>🚀 Веб сервер Backend Course 2025-6</h1>
             <p><strong>Host:</strong> ${options.host}</p>
             <p><strong>Port:</strong> ${options.port}</p>
             <p><strong>Cache directory:</strong> ${options.cache}</p>
             <p><strong>Час запуску:</strong> ${new Date().toLocaleString()}</p>
             
-            <h2>Веб форми:</h2>
+            <h2>🌐 Веб форми:</h2>
             <ul>
-              <li><a href="/RegisterForm.html">Форма реєстрації пристрою</a></li>
-              <li><a href="/SearchForm.html">Форма пошуку пристрою</a></li>
+              <li><a href="/RegisterForm.html">📝 Форма реєстрації пристрою</a></li>
+              <li><a href="/SearchForm.html">🔍 Форма пошуку пристрою</a></li>
             </ul>
             
-            <h2>API ендпоінти:</h2>
+            <h2>📚 Документація:</h2>
             <ul>
-              <li><a href="/inventory">Список інвентаря (GET /inventory)</a></li>
-              <li>POST /register - Реєстрація пристрою</li>
-              <li>GET /inventory/&lt;ID&gt; - Отримання інформації</li>
-              <li>PUT /inventory/&lt;ID&gt; - Оновлення інформації</li>
-              <li>DELETE /inventory/&lt;ID&gt; - Видалення</li>
-              <li>GET /inventory/&lt;ID&gt;/photo - Отримання фото</li>
-              <li>PUT /inventory/&lt;ID&gt;/photo - Оновлення фото</li>
-              <li>POST /search - Пошук пристрою</li>
+              <li><a href="/docs">📖 API Documentation (Swagger)</a></li>
+            </ul>
+
+            <h2>🔧 API ендпоінти:</h2>
+            <ul>
+              <li><a href="/inventory">📦 Список інвентаря (GET /inventory)</a></li>
+              <li><code>POST /register</code> - Реєстрація пристрою</li>
+              <li><code>GET /inventory/&lt;ID&gt;</code> - Отримання інформації</li>
+              <li><code>PUT /inventory/&lt;ID&gt;</code> - Оновлення інформації</li>
+              <li><code>DELETE /inventory/&lt;ID&gt;</code> - Видалення</li>
+              <li><code>GET /inventory/&lt;ID&gt;/photo</code> - Отримання фото</li>
+              <li><code>PUT /inventory/&lt;ID&gt;/photo</code> - Оновлення фото</li>
+              <li><code>POST /search</code> - Пошук пристрою</li>
             </ul>
           </body>
           </html>
@@ -266,18 +375,40 @@ function createServer() {
         return;
       }
 
-      // Веб форми
+      /**
+       * GET /docs
+       * Swagger документація API
+       */
+      if (pathname === '/docs' && method === 'GET') {
+        sendHTMLResponse(res, 200, swaggerHTML);
+        return;
+      }
+
+      /**
+       * GET /RegisterForm.html
+       * Веб форма для реєстрації пристрою
+       */
       if (pathname === '/RegisterForm.html' && method === 'GET') {
         sendHTMLResponse(res, 200, registerFormHTML);
         return;
       }
 
+      /**
+       * GET /SearchForm.html
+       * Веб форма для пошуку пристрою
+       */
       if (pathname === '/SearchForm.html' && method === 'GET') {
         sendHTMLResponse(res, 200, searchFormHTML);
         return;
       }
 
-      // POST /register - Реєстрація пристрою
+      /**
+       * POST /register
+       * Реєстрація нового пристрою
+       * Content-Type: multipart/form-data
+       * Обов'язкове поле: inventory_name
+       * Відповідь: 201 Created
+       */
       if (pathname === '/register' && method === 'POST') {
         const contentType = req.headers['content-type'];
         
@@ -320,7 +451,11 @@ function createServer() {
         return;
       }
 
-      // GET /inventory - Список всіх речей
+      /**
+       * GET /inventory
+       * Отримання списку всіх пристроїв
+       * Відповідь: 200 OK
+       */
       if (pathname === '/inventory' && method === 'GET') {
         const itemsWithUrls = inventory.map(item => ({
           ...item,
@@ -330,7 +465,11 @@ function createServer() {
         return;
       }
 
-      // GET /inventory/<ID> - Інформація про конкретну річ
+      /**
+       * GET /inventory/:id
+       * Отримання інформації про конкретний пристрій
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname.match(/^\/inventory\/(\d+)$/) && method === 'GET') {
         const match = pathname.match(/^\/inventory\/(\d+)$/);
         const id = parseInt(match[1]);
@@ -349,7 +488,12 @@ function createServer() {
         return;
       }
 
-      // PUT /inventory/<ID> - Оновлення інформації
+      /**
+       * PUT /inventory/:id
+       * Оновлення інформації про пристрій
+       * Content-Type: application/json
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname.match(/^\/inventory\/(\d+)$/) && method === 'PUT') {
         const match = pathname.match(/^\/inventory\/(\d+)$/);
         const id = parseInt(match[1]);
@@ -385,7 +529,11 @@ function createServer() {
         return;
       }
 
-      // DELETE /inventory/<ID> - Видалення
+      /**
+       * DELETE /inventory/:id
+       * Видалення пристрою
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname.match(/^\/inventory\/(\d+)$/) && method === 'DELETE') {
         const match = pathname.match(/^\/inventory\/(\d+)$/);
         const id = parseInt(match[1]);
@@ -410,7 +558,12 @@ function createServer() {
         return;
       }
 
-      // GET /inventory/<ID>/photo - Отримання фото
+      /**
+       * GET /inventory/:id/photo
+       * Отримання фото пристрою
+       * Content-Type: image/jpeg
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname.match(/^\/inventory\/(\d+)\/photo$/) && method === 'GET') {
         const match = pathname.match(/^\/inventory\/(\d+)\/photo$/);
         const id = parseInt(match[1]);
@@ -429,7 +582,12 @@ function createServer() {
         return;
       }
 
-      // PUT /inventory/<ID>/photo - Оновлення фото
+      /**
+       * PUT /inventory/:id/photo
+       * Оновлення фото пристрою
+       * Content-Type: multipart/form-data
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname.match(/^\/inventory\/(\d+)\/photo$/) && method === 'PUT') {
         const contentType = req.headers['content-type'];
         
@@ -477,7 +635,13 @@ function createServer() {
         return;
       }
 
-      // POST /search - Пошук пристрою
+      /**
+       * POST /search
+       * Пошук пристрою за ID
+       * Content-Type: application/x-www-form-urlencoded
+       * Обов'язкове поле: id
+       * Відповідь: 200 OK або 404 Not Found
+       */
       if (pathname === '/search' && method === 'POST') {
         const body = await getRequestBody(req);
         const formData = querystring.parse(body.toString());
@@ -550,6 +714,8 @@ function startServer() {
     console.log('✅ Сервер запущено успішно!');
     console.log(`🌐 Сервер доступний за адресою: http://${options.host}:${options.port}`);
     console.log(`📁 Директорія кешу: ${path.resolve(options.cache)}`);
+    console.log('📚 Документація доступна за адресою: http://localhost:3000/docs');
+    console.log('🌐 Веб форми доступні за адресою: http://localhost:3000/RegisterForm.html');
     console.log('⏰ Сервер запущено:', new Date().toLocaleString());
     console.log('🛑 Для зупинки сервера натисніть Ctrl+C');
   });
@@ -557,7 +723,7 @@ function startServer() {
   server.on('error', (error) => {
     console.error('❌ Помилка сервера:', error.message);
     if (error.code === 'EADDRINUSE') {
-      console.log(`⚠️  Порт ${options.port} вже використовується. Спробуйте інший порт.`);
+      console.log(`⚠️  Порт ${options.port} вже викостовується. Спробуйте інший порт.`);
     }
     process.exit(1);
   });
